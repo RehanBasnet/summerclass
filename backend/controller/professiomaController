@@ -1,0 +1,118 @@
+import { Professional } from "../models/professionalSchema.js";
+
+export const test = async (req, res) => {
+  try {
+    return res.status(201).json({
+      success: true,
+      message: "Helloo",
+    });
+  } catch (error) {
+    console.log(error);
+  }
+};
+
+export const addUser = async (req, res) => {
+  try {
+    const { name, category } = req.body;
+
+    if (!name || !category) {
+      return res.status(400).json({
+        message: "Fields cannot be left empty!!",
+        success: false,
+      });
+    }
+
+    await Professional.create({
+      name,
+      category,
+    });
+
+    return res.status(201).json({
+      message: "User created successfully!!",
+      success: true,
+    });
+  } catch (error) {
+    console.log(error);
+  }
+};
+
+export const getAllProfessionals = async (req, res) => {
+  try {
+    const professionals = await Professional.find();
+    
+    if (professionals.length === 0) {
+      return res.status(200).json({
+        success: false,
+        message: "No users found",
+        professionals: [],
+      });
+    }
+    return res.status(200).json({
+      success: true,
+      professionals,
+    });
+  } catch (error) {
+    console.log(error);
+  }
+};
+
+export const updateProfessional = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { name, category } = req.body;
+
+    const professional = await Professional.findById(id);
+
+    if (!professional) {
+      return res.status(404).json({
+        success: false,
+        message: "Professional not found",
+      });
+    }
+
+    professional.name = name || professional.name;
+    professional.category = category || professional.category;
+
+    await professional.save();
+
+    return res.status(200).json({
+      success: true,
+      message: "Professional updated successfully",
+      professional,
+    });
+  } catch (error) {
+    console.log(error);
+    return res.status(500).json({
+      success: false,
+      message: "Internal Server Error",
+    });
+  }
+};
+
+export const deleteProfessional = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    const professional = await Professional.findById(id);
+
+    if (!professional) {
+      return res.status(404).json({
+        success: false,
+        message: "Professional not found",
+      });
+    }
+
+    await Professional.findByIdAndDelete(id);
+
+    return res.status(200).json({
+      success: true,
+      message: "Professional deleted successfully",
+    });
+  } catch (error) {
+    console.log(error);
+    return res.status(500).json({
+      success: false,
+      message: "Internal Server Error",
+    });
+  }
+};
